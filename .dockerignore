@@ -1,0 +1,5 @@
+venv
+.git
+app.db
+uploads
+__pycache__

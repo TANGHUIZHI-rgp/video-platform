@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Account{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Personal details</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="profile">
+    <label>Full name</label>
+    <input type="text" name="full_name" value="{{ user['full_name'] }}" maxlength="100">
+    <label>Email</label>
+    <input type="email" name="email" value="{{ user['email'] }}" maxlength="120">
+    <label>Phone</label>
+    <input type="text" name="phone" value="{{ user['phone'] }}" maxlength="30">
+    <label>Address</label>
+    <input type="text" name="address" value="{{ user['address'] }}" maxlength="200">
+    <button type="submit">Save details</button>
+  </form>
+</div>
+
+<div class="card">
+  <h1>Payment card</h1>
+  {% if card %}
+    <p>Saved: <strong>{{ card['brand'] }}</strong> ending in <strong>{{ card['last4'] }}</strong>,
+       expires {{ card['expiry'] }}, holder {{ card['holder'] }}</p>
+  {% else %}
+    <p class="muted">No card saved.</p>
+  {% endif %}
+  <p class="muted">Use fake data only, e.g. test card 4242 4242 4242 4242. Only the last 4 digits are stored.</p>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="card">
+    <label>Name on card</label>
+    <input type="text" name="holder" maxlength="100" required>
+    <label>Card number</label>
+    <input type="text" name="card_number" inputmode="numeric" placeholder="4242 4242 4242 4242" required>
+    <label>Expiry (MM/YY)</label>
+    <input type="text" name="expiry" placeholder="12/30" required>
+    <button type="submit">Save card</button>
+  </form>
+</div>
+{% endblock %}

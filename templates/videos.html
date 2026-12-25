@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Videos{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Upload a video</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Title</label>
+    <input type="text" name="title" maxlength="100" required>
+    <label>Video file (mp4, webm, mov, mkv, up to 200 MB)</label>
+    <input type="file" name="video" accept=".mp4,.webm,.mov,.mkv" required>
+    <button type="submit">Upload</button>
+  </form>
+</div>
+
+<h2>Your videos</h2>
+{% if videos %}
+  <div class="grid">
+    {% for v in videos %}
+      <div class="card">
+        <h3>{{ v.title }}</h3>
+        <video controls preload="metadata" src="{{ url_for('video_file', video_id=v.id) }}"></video>
+        <p class="muted">{{ v.original_name }} &middot; {{ v.uploaded_at }}</p>
+        <form method="post" action="{{ url_for('delete_video', video_id=v.id) }}"
+              onsubmit="return confirm('Delete this video permanently?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">No videos yet. Upload your first one above.</p>
+{% endif %}
+{% endblock %}

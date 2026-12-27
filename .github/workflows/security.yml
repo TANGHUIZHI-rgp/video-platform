@@ -22,3 +22,28 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep (fail on high)
+        run: >
+          semgrep scan
+          --config p/default
+          --config p/python
+          --severity ERROR
+          --error
+          --sarif --output semgrep-results.sarif
+          .
+
+      - name: Save the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-results.sarif

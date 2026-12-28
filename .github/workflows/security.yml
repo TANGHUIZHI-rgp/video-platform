@@ -103,3 +103,44 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+  zap:
+    name: DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the Docker image
+        run: docker build -t video-platform:ci .
+
+      - name: Start the app and wait for it
+        run: |
+          docker run -d --name app -p 5000:5000 video-platform:ci
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://localhost:5000/health
+
+      - name: Run the ZAP full scan
+        run: |
+          mkdir -p zap
+          chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-full-scan.py -t http://localhost:5000 -m 2 -I -J zap-report.json -r zap-report.html
+
+      - name: Save the app logs
+        if: always()
+        run: |
+          mkdir -p zap
+          docker logs app > zap/app-logs.txt 2>&1 || true
+
+      - name: Save the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: zap/
+
+      - name: Check the results (fail on high)
+        run: |
+          jq -r '.site[]?.alerts[]? | "\(.riskdesc)  \(.name)"' zap/zap-report.json | sort -u
+          HIGH=$(jq '[.site[]?.alerts[]? | select(.riskcode == "3")] | length' zap/zap-report.json)
+          echo "High-risk alerts: $HIGH"
+          test "$HIGH" -eq 0          

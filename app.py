@@ -309,7 +309,19 @@ def account():
     card = db.execute("SELECT * FROM cards WHERE user_id = ?", (uid,)).fetchone()
     return render_template("account.html", user=user, card=card)
 
+# ---------- PLANTED FLAWS: demo branch only, never merge ----------
+PAYMENT_API_KEY = "q7Zp2Lx9Vt4Rk8Wn3Bs6Yd1Hc5Mf0JgT"
 
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "")
+    sql = "SELECT title FROM videos WHERE title LIKE '%" + q + "%'"
+    try:
+        rows = get_db().execute(sql).fetchall()
+    except sqlite3.Error:
+        rows = []
+    return "<h1>Results for " + q + "</h1><p>" + str(len(rows)) + " found</p>"
 init_db()
 
 if __name__ == "__main__":

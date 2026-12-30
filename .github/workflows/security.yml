@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   gitleaks:
-    name: Secrets scan (Gitleaks)
+    name: Secrets scan (Gitleaksc)
     runs-on: ubuntu-latest
     steps:
       - name: Get the code
